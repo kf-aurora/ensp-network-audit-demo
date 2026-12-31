@@ -1,0 +1,15 @@
+name: egress_gateway
+description: 出口网关基线模板（默认路由 / NAT / ACL 示例）
+rules:
+  - name: 设备命名规范
+    key_lines:
+      - sysname AR-EGRESS
+  - name: 默认路由
+    key_lines:
+      - ip route-static 0.0.0.0 0.0.0.0
+  - name: NAT 出网
+    key_lines:
+      - nat server
+  - name: 出口 ACL 保护
+    key_lines:
+      - acl number 3000

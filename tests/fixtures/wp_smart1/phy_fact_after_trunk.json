@@ -1,0 +1,16 @@
+{
+  "schema": "wp_smart1_golden/1",
+  "source": "reports/wp_wlan/20261228-132546/phy_fact_after_trunk.json（2026-12-28 只读固化）",
+  "device": "AC1",
+  "facts": {
+    "GigabitEthernet0/0/1": {"phy": "up", "protocol": "up"},
+    "GigabitEthernet0/0/2": {"phy": "down", "protocol": "down"},
+    "Vlanif100": {"phy": "down", "protocol": "down"}
+  },
+  "causal_chain": [
+    "GE0/0/1 PHY up —— 物理连线在此口（topo：LSW1 GE0/0/2 ↔ AC1 GE0/0/1）",
+    "GE0/0/2 PHY down —— 空口，无连线",
+    "Vlanif100 down —— VLAN100 无 UP 成员口（GE0/0/1 未配 trunk：当时 trunk 误配在 GE0/0/2）",
+    "根因：trunk 配错接口（GE0/0/2 空口），真连线口 GE0/0/1 无 trunk"
+  ]
+}

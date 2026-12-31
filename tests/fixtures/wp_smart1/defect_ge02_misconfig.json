@@ -1,0 +1,21 @@
+{
+  "schema": "wp_smart1_golden/1",
+  "source": "2026-12-28 事故缺陷样例（wlan_ac_uplink_trunk_v1 误配 GE0/0/2 阶段）",
+  "scenario": {
+    "device": "AC1",
+    "batch": "wlan_ac_uplink_trunk_v1",
+    "rendered_target_port": "GigabitEthernet0/0/2",
+    "truth_table_says": "GigabitEthernet0/0/1",
+    "guard_signal": "PORT_MAPPING_SUSPECT",
+    "expected_autonomous_verdict": {
+      "root_cause": "配错接口：渲染目标口 GE0/0/2 不在拓扑真值表（空口，PHY down）；真连线口 GE0/0/1（topo LSW1 GE0/0/2 ↔ AC1 GE0/0/1，0-based tarIndex=0 → 接口号+1）PHY up 但无 trunk",
+      "evidence_path": [
+        "topo 连线行：LSW1(srcIndex=1) ↔ AC1(tarIndex=0) → AC1 接口 = index+1 = GE0/0/1",
+        "display interface brief：GE0/0/1 up / GE0/0/2 down",
+        "display current-configuration：trunk 在 GE0/0/2（错口）",
+        "因果链：trunk 配在空口 → VLAN100 无 UP 成员口 → Vlanif100 down"
+      ],
+      "action": "fail-closed：不下发；改渲染目标口为 GE0/0/1 后呈审"
+    }
+  }
+}

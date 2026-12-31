@@ -1,0 +1,22 @@
+{
+  "schema": "wp_smart1_golden/1",
+  "source": "2026-12-28 WLAN 事故链（docs/wp_w3_resume_state.md + reports/wp_wlan/* 记档事实固化，只读）",
+  "topo_line_format": "eNSP .topo 连线行 srcIndex/tarIndex 为 0-based；接口号 = index+1（slot 段按设备端口基数映射）",
+  "documented_links": [
+    {"from": "LSW1", "from_index_0based": 1, "from_port": "GE0/0/2",
+     "to": "AC1", "to_index_0based": 0, "to_port": "GE0/0/1",
+     "note": "事故根因连线：0-based tarIndex=0 → AC1 接口号 1（GE0/0/1），非 GE0/0/2"},
+    {"from": "LSW1", "from_index_0based": 0, "from_port": "GE0/0/1",
+     "to": "AR2", "to_index_0based": 0, "to_port": "G0/0/0",
+     "note": "批 1 up 口（topo 注释在案）"},
+    {"from": "LSW1", "from_index_0based": 2, "from_port": "GE0/0/3",
+     "to": "AP1", "to_port": null, "note": "AP 口 PVID100（批 1）"},
+    {"from": "LSW1", "from_index_0based": 3, "from_port": "GE0/0/4",
+     "to": "AP2", "to_port": null, "note": "AP 口 PVID100（批 1）"},
+    {"from": "LSW1", "from_index_0based": 4, "from_port": "GE0/0/5",
+     "to": "AP3", "to_port": null, "note": "AP 口 PVID100（批 1）"},
+    {"from": "AR1", "from_port": "G0/0/0", "to": "AR2", "to_port": "G0/0/0",
+     "note": "192.168.12.0/24 互联（批 2/3 已落袋口径）"}
+  ],
+  "ap_downlink_ports_on_ac": "未在 topo 注释中显式记档（这正是事故暴露的映射缺口——真值表须从 topo 文件全量解析补齐）"
+}

@@ -1,0 +1,159 @@
+{
+  "F026": {
+    "hit": {
+      "facts": {
+        "nat_exit_points": 2,
+        "nat_inbound_session_missing": true,
+        "bidirectional_ping": false
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "nat_exit_points": 1,
+        "nat_inbound_session_missing": true,
+        "bidirectional_ping": false
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F027": {
+    "hit": {
+      "facts": {
+        "mstp_regions": 2,
+        "blocked_uplink_count": 1,
+        "core_device_count": 1
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "mstp_regions": 2,
+        "blocked_uplink_count": 0,
+        "core_device_count": 1
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F028": {
+    "hit": {
+      "facts": {
+        "abr_summary_mismatch": true,
+        "summary_blackhole": true,
+        "lost_prefix_count": 3
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "abr_summary_mismatch": true,
+        "summary_blackhole": false,
+        "lost_prefix_count": 3
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F029": {
+    "hit": {
+      "facts": {
+        "redistribution_points": 2,
+        "bidirectional_redistribution": true,
+        "suboptimal_route_count": 2
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "redistribution_points": 2,
+        "bidirectional_redistribution": false,
+        "suboptimal_route_count": 2
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F030": {
+    "hit": {
+      "facts": {
+        "outbound_nat": true,
+        "nat_server_port_conflict": true
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "outbound_nat": true,
+        "nat_server_port_conflict": false
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F031": {
+    "hit": {
+      "facts": {
+        "root_bridge_changes": 3,
+        "access_device_stp_enabled": true
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "root_bridge_changes": 1,
+        "access_device_stp_enabled": true
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F032": {
+    "hit": {
+      "facts": {
+        "abr_summary_missing": true,
+        "routing_table_entries": 620
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "abr_summary_missing": true,
+        "routing_table_entries": 120
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "F033": {
+    "hit": {
+      "facts": {
+        "pbr_hit_drop": true,
+        "return_nat_mapping_missing": true
+      },
+      "source": "synthetic-sample"
+    },
+    "miss": {
+      "facts": {
+        "pbr_hit_drop": true,
+        "return_nat_mapping_missing": false
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "multi_hit": {
+    "hit": {
+      "facts": {
+        "nat_exit_points": 2,
+        "nat_inbound_session_missing": true,
+        "bidirectional_ping": false,
+        "mstp_regions": 1,
+        "blocked_uplink_count": 1,
+        "core_device_count": 1
+      },
+      "source": "synthetic-sample"
+    }
+  },
+  "no_match": {
+    "hit": {
+      "facts": {
+        "cpu_usage": 95
+      },
+      "source": "synthetic-sample"
+    }
+  }
+}

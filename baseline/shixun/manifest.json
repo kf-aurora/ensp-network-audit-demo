@@ -1,0 +1,104 @@
+{
+  "topology": "实训.topo",
+  "frozen": true,
+  "captured_at": "2026-12-20T04:35:11Z",
+  "source": "ensp-telnet-127.0.0.1",
+  "devices": [
+    {
+      "name": "AR1",
+      "sha256": "1e2b09be0d87c196ba4f681473031299fdd0a1e255f48d5c07b408eb41165a23",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR2",
+      "sha256": "4ed4d1ce396cde3bc778d2bfc6320efa03772a3309ae401d2289b7452eb997f1",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR3",
+      "sha256": "efe0cae684936de0f692084ac07702884284e44d4189fa82b595d995b7337344",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR4",
+      "sha256": "2d06ad936c676f5f3655f0f262a145e10ade57bd6c11b4ed445174336f20d7f9",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR5",
+      "sha256": "3f71ae0363dc0b1e98c8971dd35123d4247d3931784b7a81f5a0e863d3c4503a",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR6",
+      "sha256": "88ebf2310a488016ce30b51e4bc8e309c48073a0ad18c2d0d363c072ec860834",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR7",
+      "sha256": "b24ef84deaf2daace614594c6186f0f9d7c0e8deafaa23b2f50332e9df74cbf1",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR8",
+      "sha256": "5fdbbdb29ff3ea16cbf4af26806974c7dd09b01f5ed4b6d7b678538e85ecc0fd",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR9",
+      "sha256": "81fbadd3b91f335cf29b68372e95e9809006e00a39a71a1a0d4a29297b2d76b9",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR10",
+      "sha256": "537b561171ef4452ab3fe7ab2d9d01a4a867d0b51981493c66ed13c9aff71b8d",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR11",
+      "sha256": "b9d5b7ac0e587ee90f2d7eca2db105700ee9c4c0395d61e8ce463b64c450da9a",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR12",
+      "sha256": "9bb79551368ea1c00f0410634aa26d14f61c428655676644ad1e7ec972018059",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR13",
+      "sha256": "6fbd642c50cc123ad7c13d39d46b0ec4c797da43929a8f54e5ebc12ab29a2386",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "AR14",
+      "sha256": "652cf87ea9417ffcd6db9870188f83e787750fa1d2b4f4d1d96ec43d45c940c5",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "Core1",
+      "sha256": "bc01034a8f59dc44cbcbb12aed8206c8daeccc4181f7fba026bbed9bad997906",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    },
+    {
+      "name": "Core2",
+      "sha256": "295158444f631212ec270c9e8e3e42a741ee7981eb92460bf6822daaac612253",
+      "captured_at": "2026-12-20T04:35:11Z",
+      "source": "ensp-telnet"
+    }
+  ]
+}

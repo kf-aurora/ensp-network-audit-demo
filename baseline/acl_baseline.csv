@@ -1,0 +1,7 @@
+acl_id,rule_id,action,protocol,source_ip,source_wildcard,destination_ip,destination_wildcard,remark
+3000,5,permit,tcp,10.10.10.0,0.0.0.255,192.168.1.0,0.0.0.255,允许业务网段访问服务器网段
+3000,10,deny,ip,172.16.1.0,0.0.0.255,10.0.0.0,0.0.0.255,拒绝特定源访问
+3000,15,permit,udp,10.10.20.0,0.0.0.255,192.168.3.0,0.0.0.255,基线中的策略但设备缺失
+3000,20,deny,ip,any,any,any,any,显式默认拒绝
+3001,5,permit,ip,172.16.0.0,0.0.255.255,10.0.0.0,0.0.0.255,允许分支访问
+3001,10,deny,ip,any,any,any,any,显式默认拒绝

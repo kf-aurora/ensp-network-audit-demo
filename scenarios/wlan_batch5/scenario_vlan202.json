@@ -1,0 +1,261 @@
+{
+  "scenario_id": "wlan_batch5_vlan202",
+  "version": "1.0",
+  "source": "scenarios/wlan_batch5/scenario.json（VLAN200 已签场景）变体——：业务 VLAN/网段参数化（service_vlan=202 / service_net=192.168.202.0/24 / service_gateway=192.168.202.1）；不覆盖已签原包",
+  "title": "WLAN 批 5 场景包 202 变体（AP 纳管 + STA 关联 + PC↔STA 互通，业务 VLAN 202）",
+  "created": "2026-12-29",
+  "gate_status": "202 变体：模板层参数化实证（默认 200 兼容已签场景，202 渲染确定性 + 端口真值核对通过）",
+  "topology_independent": true,
+  "secret_policy": "PSK 以 ${WLAN_PSK} 占位，运行时从环境变量或参数注入；本包零明文秘密",
+  "service_params": {
+    "service_vlan": "202",
+    "service_net": "192.168.202.0/24",
+    "service_gateway": "192.168.202.1"
+  },
+  "devices": {
+    "AR1": {"role": "有线网关+PC2 网关", "console_port": 2000},
+    "AR2": {"role": "单臂路由+DHCP+PC1 网关", "console_port": 2001},
+    "AC1": {"role": "AC（tunnel 模式转发中枢 + STA DHCP 服务化）", "console_port": 2002},
+    "LSW1": {"role": "二层 trunk", "console_port": 2003}
+  },
+  "templates": [
+    {
+      "template_id": "wlan_lsw_trunk_v1",
+      "device": "LSW1",
+      "params": {
+        "device": "LSW1",
+        "up_ports": ["GE0/0/1"],
+        "ac_ports": ["GE0/0/2"],
+        "ap_ports": ["GE0/0/3", "GE0/0/4", "GE0/0/5"],
+        "service_vlan": "202"
+      }
+    },
+    {
+      "template_id": "wlan_ar2_subif_dhcp_v1",
+      "device": "AR2",
+      "params": {"device": "AR2", "service_vlan": "202",
+                 "service_net": "192.168.202.0/24",
+                 "service_gateway": "192.168.202.1"}
+    },
+    {
+      "template_id": "wlan_ar1_route_v1",
+      "device": "AR1",
+      "params": {
+        "device": "AR1",
+        "dest_network": "192.168.100.0",
+        "dest_network_200": "192.168.202.0",
+        "next_hop": "192.168.12.2",
+        "service_net": "192.168.202.0/24"
+      }
+    },
+    {
+      "template_id": "wlan_ac_vlanif_v1",
+      "device": "AC1",
+      "params": {"device": "AC1", "service_vlan": "202"}
+    },
+    {
+      "template_id": "wlan_ac_ssid_sec_vap_v1",
+      "device": "AC1",
+      "params": {
+        "device": "AC1",
+        "ssid_name": "wlan-ssid-test",
+        "ssid_value": "WLAN-TEST",
+        "vap_profile_name": "wlan-vap-test",
+        "security_profile_name": "wlan-sec-test",
+        "psk": "${WLAN_PSK}",
+        "service_vlan": "202"
+      }
+    },
+    {
+      "template_id": "wlan_ac_radio_ap_v1",
+      "device": "AC1",
+      "params": {
+        "device": "AC1",
+        "ap_macs": ["00-E0-FC-9A-21-A0", "00-E0-FC-5F-02-D0", "00-E0-FC-57-0E-40"],
+        "vap_profile_name": "wlan-vap-test",
+        "ap_channels": [1, 6, 11]
+      }
+    },
+    {
+      "template_id": "wlan_ac_capwap_v1",
+      "device": "AC1",
+      "params": {"device": "AC1"}
+    },
+    {
+      "template_id": "wlan_ac_uplink_trunk_v1",
+      "device": "AC1",
+      "params": {"device": "AC1", "uplink_port": "GE0/0/1",
+                 "vlans": "100 202", "service_vlan": "202"}
+    }
+  ],
+  "post_batch5_fixes": [
+    {
+      "note": "AC1 Vlanif202（tunnel 模式 STA 网关）：AR2 GE0/0/2.202 不得同网段配 IP（VLAN 双 L3 冲突）",
+      "device": "AC1",
+      "commands": [
+        "system-view",
+        "interface Vlanif202",
+        "ip address 192.168.202.1 255.255.255.0",
+        "return"
+      ]
+    },
+    {
+      "note": "AC1 STA 网段 DHCP 服务化（sta-pool + Vlanif202 dhcp select global——批 5 后现场排障实证：AC 无池无绑定则 Discover 计 0）",
+      "device": "AC1",
+      "commands": [
+        "system-view",
+        "dhcp enable",
+        "ip pool sta-pool",
+        "network 192.168.202.0 mask 255.255.255.0",
+        "gateway-list 192.168.202.1",
+        "interface Vlanif202",
+        "dhcp select global",
+        "return"
+      ]
+    },
+    {
+      "note": "AC1 到 PC 网段静态路由（STA 回包路径；路由不成环——AR2 直连转发不回送 AC1）",
+      "device": "AC1",
+      "commands": [
+        "system-view",
+        "ip route-static 192.168.1.0 255.255.255.0 192.168.100.1",
+        "ip route-static 192.168.3.0 255.255.255.0 192.168.100.1",
+        "return"
+      ]
+    },
+    {
+      "note": "AR1 到 PC1 网段回程路由（PC1↔PC2 互通实证：AR2 有去程、AR1 须有回程）",
+      "device": "AR1",
+      "commands": [
+        "system-view",
+        "ip route-static 192.168.1.0 255.255.255.0 192.168.12.2",
+        "return"
+      ]
+    },
+    {
+      "note": "AR2 端口修正（topo 实测：PC1 在 GE0/0/0，互联口在 GE0/0/1）",
+      "device": "AR2",
+      "commands": [
+        "system-view",
+        "interface GigabitEthernet0/0/0",
+        "undo ip address",
+        "ip address 192.168.1.1 255.255.255.0",
+        "dhcp select global",
+        "interface GigabitEthernet0/0/1",
+        "ip address 192.168.12.2 255.255.255.0",
+        "return"
+      ]
+    },
+    {
+      "note": "AR1 端口修正（topo 实测：PC2 在 GE0/0/2，互联口在 GE0/0/1）",
+      "device": "AR1",
+      "commands": [
+        "system-view",
+        "interface GigabitEthernet0/0/2",
+        "ip address 192.168.3.1 255.255.255.0",
+        "dhcp select global",
+        "interface GigabitEthernet0/0/1",
+        "ip address 192.168.12.1 255.255.255.0",
+        "return"
+      ]
+    }
+  ],
+  "dhcp_pools": [
+    {
+      "device": "AR2",
+      "note": "PC1 网段池（dhcp enable 全局 + select global 接口绑定）",
+      "commands": [
+        "system-view",
+        "ip pool pc-pool",
+        "network 192.168.1.0 mask 255.255.255.0",
+        "gateway-list 192.168.1.1",
+        "interface GigabitEthernet0/0/0",
+        "dhcp select global",
+        "return"
+      ]
+    },
+    {
+      "device": "AR1",
+      "note": "PC2 网段池",
+      "commands": [
+        "system-view",
+        "dhcp enable",
+        "ip pool pc-pool",
+        "network 192.168.3.0 mask 255.255.255.0",
+        "gateway-list 192.168.3.1",
+        "interface GigabitEthernet0/0/2",
+        "dhcp select global",
+        "return"
+      ]
+    }
+  ],
+  "verify": {
+    "commands": [
+      "display ap all",
+      "display radio all",
+      "display vap all",
+      "display station all"
+    ],
+    "expected": {
+      "ap": "Total: 3，nor 状态，IP 192.168.100.198/199/200（管理网段不变）",
+      "radio": "2.4G 信道 1/6/11",
+      "vap": "Total: 3，ON，WPA2-PSK，SSID WLAN-TEST",
+      "station": "Total: 3，3 台均获本业务网段 IP（192.168.202.x）、地址互不相同且在池可分配范围 .10~.200（不硬判具体地址）"
+    },
+    "cross_check": "PC1↔STA / PC2↔STA ping → 0.00% 丢包（动态取各 STA 实际 IP，不硬判具体地址；用户直投）"
+  },
+  "verification_checklist": [
+    {"id": 1, "item": "LSW1 trunk 口全 UP", "automated": true,
+     "method": "display interface brief（场景包 verify）"},
+    {"id": 2, "item": "VLAN 100/202 创建", "automated": false,
+     "method": "清单：display vlan 100/202"},
+    {"id": 3, "item": "AR2 子接口 .100/.202 dot1q 终结", "automated": true,
+     "method": "display interface G0/0/2.100/.202"},
+    {"id": 4, "item": "AR2 DHCP 双池生效（ap-pool/sta-pool 202）", "automated": true,
+     "method": "display ip pool"},
+    {"id": 5, "item": "AR2 dhcp select global 绑定", "automated": true,
+     "method": "守卫 E（渲染期）+ display this"},
+    {"id": 6, "item": "AP 纳管 nor ×3", "automated": true,
+     "method": "终态四连 display ap all"},
+    {"id": 7, "item": "信道 1/6/11", "automated": true,
+     "method": "终态四连 display radio all"},
+    {"id": 8, "item": "VAP ON ×3", "automated": true,
+     "method": "终态四连 display vap all"},
+    {"id": 9, "item": "WPA2-PSK 安全", "automated": true,
+     "method": "终态四连 display vap all security 列"},
+    {"id": 10, "item": "SSID WLAN-TEST 广播", "automated": true,
+     "method": "终态四连 display vap all ssid 列"},
+    {"id": 11, "item": "STA 关联 3 台", "automated": true,
+     "method": "终态四连 display station all"},
+    {"id": 12, "item": "STA IP 动态网段判据：3 台均获 192.168.202.x、互不相同且在池可分配范围 .10~.200（不硬判具体地址）", "automated": true,
+     "method": "终态四连 display station all ip 列 + 动态网段校验"},
+    {"id": 13, "item": "AC1 Vlanif202（tunnel 网关 + dhcp select global）", "automated": false,
+     "method": "清单：display interface Vlanif202 + display this"},
+    {"id": 14, "item": "AC1 tunnel 转发到 STA", "automated": true,
+     "method": "AC1 ping <STA 实际 IP>（只读，动态取 display station all 地址）"},
+    {"id": 15, "item": "PC1 网关 ARP（ping 192.168.1.1）", "automated": false,
+     "method": "清单：PC 直投（平台不代跑）"},
+    {"id": 16, "item": "PC2 网关 ARP（ping 192.168.3.1）", "automated": false,
+     "method": "清单：PC 直投（平台不代跑）"},
+    {"id": 17, "item": "PC1↔STA ping（动态取 STA 实际 IP，不硬判具体地址）", "automated": false,
+     "method": "清单：PC 直投（平台不代跑），0% 丢包"},
+    {"id": 18, "item": "PC2↔STA ping（动态取 STA 实际 IP，不硬判具体地址）", "automated": false,
+     "method": "清单：PC 直投（平台不代跑），0% 丢包"},
+    {"id": 19, "item": "PC1↔PC2 互通（跨网段回程路由）", "automated": false,
+     "method": "清单：PC 直投（平台不代跑）"},
+    {"id": 20, "item": "AR2→STA ping", "automated": true,
+     "method": "AR2 ping <STA 实际 IP>（只读，动态取 display station all 地址）"},
+    {"id": 21, "item": "DHCP Discover/Ack 计数（STA 拿 202 地址）", "automated": true,
+     "method": "display dhcp server statistics"},
+    {"id": 22, "item": "save 持久化（四台设备）", "automated": true,
+     "method": "save 状态机双确认 + display saved-configuration（不冒充 saved==current）"}
+  ],
+  "known_roots": [
+    "缺 dhcp select global（批 5 根因，已入 template_registry 守卫）",
+    "topo 端口映射与假设不符（配置前必须解析 .topo）",
+    "同网段双 L3 接口冲突（AC Vlanif 与 AR2 子接口）",
+    "AC tunnel 模式需 Vlanif + 到各网段路由（删路由会断 STA 回包）",
+    "AC 无 STA 网段池/无 select global → STA 卡获取 IP（Discover 计 0）",
+    "业务 VLAN/网段参数化（）：默认 200 兼容已签场景，202 变体传 service_vlan/service_net/service_gateway"
+  ]
+}

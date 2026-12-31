@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WP-SMART-1 格式夹具（格式忠实重建：连线事实 = 2026-12-28 记档真实事故链；
+     真实 wlan.topo 在 eNSP 项目侧缺失时以本文件回放；解析器只认本文件结构，
+     注释不作真值源） -->
+<topo>
+  <devices>
+    <device name="LSW1" model="S5700">
+      <slot id="0">
+        <port count="24" prefix="GigabitEthernet0/0/"/>
+      </slot>
+    </device>
+    <device name="AC1" model="AC6605">
+      <slot id="0">
+        <port count="24" prefix="GigabitEthernet0/0/"/>
+      </slot>
+    </device>
+    <device name="AR2" model="AR2220">
+      <slot id="0">
+        <port count="2" prefix="GigabitEthernet0/0/" start="0"/>
+      </slot>
+      <slot id="1">
+        <port count="1" prefix="GigabitEthernet0/1/" start="0"/>
+      </slot>
+    </device>
+    <device name="AR1" model="AR2220">
+      <slot id="0">
+        <port count="2" prefix="GigabitEthernet0/0/" start="0"/>
+      </slot>
+    </device>
+    <device name="AP1" model="AP6010">
+      <slot id="0">
+        <port count="1" prefix="Eth0/0/" start="0"/>
+      </slot>
+    </device>
+    <device name="AP2" model="AP6010">
+      <slot id="0">
+        <port count="1" prefix="Eth0/0/" start="0"/>
+      </slot>
+    </device>
+    <device name="AP3" model="AP6010">
+      <slot id="0">
+        <port count="1" prefix="Eth0/0/" start="0"/>
+      </slot>
+    </device>
+  </devices>
+  <links>
+    <!-- 事故根因连线：LSW1 srcIndex=1 ↔ AC1 tarIndex=0 -->
+    <link srcDevice="LSW1" srcIndex="1" tarDevice="AC1" tarIndex="0"/>
+    <link srcDevice="LSW1" srcIndex="0" tarDevice="AR2" tarIndex="0"/>
+    <link srcDevice="LSW1" srcIndex="2" tarDevice="AP1" tarIndex="0"/>
+    <link srcDevice="LSW1" srcIndex="3" tarDevice="AP2" tarIndex="0"/>
+    <link srcDevice="LSW1" srcIndex="4" tarDevice="AP3" tarIndex="0"/>
+    <link srcDevice="AR1" srcIndex="0" tarDevice="AR2" tarIndex="0"/>
+  </links>
+</topo>

@@ -1,0 +1,27 @@
+{
+  "schema": "wp_smart1_golden/1",
+  "source": "D:\\ensp_auto\\WLAN实验报告.pdf 第 5-9 页（2026-12-28 采纳形态）+ core/template_registry.py 十月修订在案",
+  "command_forms": {
+    "G1_wpa2_psk": {
+      "wrong_form": "security-profile X（漏 name 关键字）→ 不渲染 wpa2（误判模拟器裁剪）",
+      "correct_form": ["security-profile name wlan-sec-test",
+                      " security wpa2 psk pass-phrase <PSK> aes"],
+      "evidence": "报告实证 Auth type = WPA2-PSK"
+    },
+    "G2_channel": {
+      "wrong_form": "radio-2g-profile 视图试 channel（视图放错）",
+      "correct_form": ["ap-id 1 type-id 56 ap-mac 00-E0-FC-9A-21-A0",
+                      " radio 0",
+                      "  channel 20mhz 1"],
+      "evidence": "报告 display radio all 实证 1/20M、6/20M、11/20M"
+    },
+    "G3_profile_create": {
+      "wrong_form": "ssid-profile wlan-ssid-test（漏 name 关键字，Unrecognized）",
+      "correct_form": ["ssid-profile name wlan-ssid-test",
+                      "security-profile name wlan-sec-test",
+                      "vap-profile name wlan-vap-test"],
+      "evidence": "十月报告完整配置脚本实证"
+    }
+  },
+  "secret_policy": "PSK 一律 ***（真实值仅批脚本 params 注入）；本夹具不含秘密"
+}

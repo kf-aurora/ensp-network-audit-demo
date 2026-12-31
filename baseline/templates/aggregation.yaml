@@ -1,0 +1,16 @@
+name: aggregation
+description: 汇聚层基线模板（上联 / STP / 网关冗余示例）
+rules:
+  - name: 设备命名规范
+    key_lines:
+      - sysname SW-AGG
+  - name: MSTP 模式
+    key_lines:
+      - stp mode mstp
+  - name: MST 域配置
+    key_lines:
+      - stp region-configuration
+      - active region-configuration
+  - name: VRRP 网关
+    key_lines:
+      - vrrp vrid 1 virtual-ip 192.168.10.254

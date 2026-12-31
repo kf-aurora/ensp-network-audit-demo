@@ -1,0 +1,11 @@
+#  READ_QUERY 夹具（日常巡检 profile）
+profile_name: daily_nl_entry
+device: AR1
+model: AR1220C
+tasks:
+  - vlan
+  - diff
+connect:
+  ip: 127.0.0.1
+  port: 2000
+  protocol: telnet

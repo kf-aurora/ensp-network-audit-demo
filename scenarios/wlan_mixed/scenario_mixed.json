@@ -1,0 +1,145 @@
+{
+  "scenario_id": "wlan_mixed",
+  "version": "1.0",
+  "source": " 双 SSID 混合转发实验（需求方实施单：work tunnel VLAN101 / guest direct-forward VLAN102）；另立不覆盖已签 scenario.json / scenario_vlan202.json",
+  "title": "双 SSID 混合转发（Router+SW1+SW2+AC1+AP1/AP2：work 隧道转发 + guest 直接转发）",
+  "created": "2026-12-29",
+  "gate_status": "模板层扩展（forward-mode 参数化 + 双 vap + SW1 L3/DHCP + SW2 trunk + Router VLAN200 互联）；守卫层零改动",
+  "topology_independent": false,
+  "secret_policy": "PSK 以 ${WLAN_PSK_WORK}/${WLAN_PSK_GUEST} 占位，进程内 env 注入即用即弃；本包零明文秘密",
+  "truth_source": "需求方①表（topo 已按画布真值修正；磁盘 .topo 为修正前旧版，端口整体 +1——执行器以①表链接 + 文件端口表重建真值表，守卫核对照此）",
+  "devices": {
+    "Router": {"role": "VLAN200 互联（192.168.200.2/30）", "console_port": 2000},
+    "SW1": {"role": "L3 网关 Vlanif101/102/200 + 业务 DHCP 双池", "console_port": 2001},
+    "SW2": {"role": "二层 trunk（上联 SW1 + 下联 AP1/AP2）", "console_port": 2002},
+    "AC1": {"role": "AC（双 SSID：work tunnel / guest direct）", "console_port": 2003},
+    "AP1": {"role": "Fit AP（mac 00e0-fcee-6830）", "console_port": 2004},
+    "AP2": {"role": "Fit AP（mac 00e0-fc95-24f0）", "console_port": 2005}
+  },
+  "links": [
+    ["Router", "GE0/0/0", "SW1", "GE0/0/3"],
+    ["AC1", "GE0/0/1", "SW1", "GE0/0/2"],
+    ["SW1", "GE0/0/1", "SW2", "GE0/0/3"],
+    ["SW2", "GE0/0/1", "AP1", "GE0/0/0"],
+    ["SW2", "GE0/0/2", "AP2", "GE0/0/0"]
+  ],
+  "apply_order": [
+    "wlan_mixed_sw2_trunk_v1",
+    "wlan_mixed_sw1_l3_dhcp_v1",
+    "wlan_mixed_router_vlan200_v1",
+    "wlan_mixed_ac_dhcp_v1",
+    "wlan_ac_uplink_trunk_v1",
+    "wlan_mixed_ac_dual_ssid_vap_v1",
+    "wlan_mixed_ac_radio_ap_v1",
+    "wlan_ac_capwap_v1"
+  ],
+  "templates": [
+    {
+      "template_id": "wlan_mixed_sw2_trunk_v1",
+      "device": "SW2",
+      "params": {"device": "SW2", "uplink_port": "GE0/0/3",
+                 "ap_ports": ["GE0/0/1", "GE0/0/2"], "vlans": "100 101 102"}
+    },
+    {
+      "template_id": "wlan_mixed_sw1_l3_dhcp_v1",
+      "device": "SW1",
+      "params": {"device": "SW1", "sw2_port": "GE0/0/1", "ac_port": "GE0/0/2",
+                 "router_port": "GE0/0/3"}
+    },
+    {
+      "template_id": "wlan_mixed_router_vlan200_v1",
+      "device": "Router",
+      "params": {"device": "Router", "uplink_port": "GE0/0/0"}
+    },
+    {
+      "template_id": "wlan_mixed_ac_dhcp_v1",
+      "device": "AC1",
+      "params": {"device": "AC1"}
+    },
+    {
+      "template_id": "wlan_ac_uplink_trunk_v1",
+      "device": "AC1",
+      "params": {"device": "AC1", "uplink_port": "GE0/0/1",
+                 "vlans": "100 101 102"}
+    },
+    {
+      "template_id": "wlan_mixed_ac_dual_ssid_vap_v1",
+      "device": "AC1",
+      "params": {"device": "AC1", "ssid_profiles": [
+        {"ssid_name": "work", "ssid_value": "work",
+         "security_profile_name": "work-sec", "vap_profile_name": "vap-work",
+         "psk": "${WLAN_PSK_WORK}", "forward_mode": "tunnel",
+         "service_vlan": "101"},
+        {"ssid_name": "guest", "ssid_value": "guest",
+         "security_profile_name": "guest-sec", "vap_profile_name": "vap-guest",
+         "psk": "${WLAN_PSK_GUEST}", "forward_mode": "direct-forward",
+         "service_vlan": "102"}
+      ]}
+    },
+    {
+      "template_id": "wlan_mixed_ac_radio_ap_v1",
+      "device": "AC1",
+      "params": {"device": "AC1", "ap_macs": ["00e0-fcee-6830", "00e0-fc95-24f0"],
+                 "radio_binds": [["vap-work", 1, 0, 1], ["vap-guest", 2, 1, 36]],
+                 "per_ap_radio_binds": [
+                   [["vap-work", 1, 0, 1], ["vap-guest", 2, 1, 36]],
+                   [["vap-work", 1, 0, 1], ["vap-guest", 2, 1, 36]]
+                 ]}
+    },
+    {
+      "template_id": "wlan_ac_capwap_v1",
+      "device": "AC1",
+      "params": {"device": "AC1"}
+    }
+  ],
+  "readback_markers": {
+    "wlan_mixed_sw2_trunk_v1": ["vlan batch 100",
+                                "port trunk allow-pass vlan 100",
+                                "port trunk pvid vlan 100"],
+    "wlan_mixed_sw1_l3_dhcp_v1": ["interface Vlanif101",
+                                  "ip address 192.168.101.254 255.255.255.0",
+                                  "ip pool work-pool",
+                                  "ip address 192.168.200.1 255.255.255.252"],
+    "wlan_mixed_router_vlan200_v1": ["ip address 192.168.200.2 255.255.255.252"],
+    "wlan_mixed_ac_dhcp_v1": ["ip address 192.168.100.254 255.255.255.0",
+                              "ip pool ap-pool"],
+    "wlan_ac_uplink_trunk_v1": ["port trunk allow-pass vlan 100"],
+    "wlan_mixed_ac_dual_ssid_vap_v1": ["vap-profile name vap-work",
+                                       "forward-mode tunnel",
+                                       "vap-profile name vap-guest",
+                                       "forward-mode direct-forward"],
+    "wlan_mixed_ac_radio_ap_v1": ["ap auth-mode mac-auth",
+                                  "ap-id 1 type-id 56 ap-mac 00e0-fcee-6830",
+                                  "ap-id 2 type-id 56 ap-mac 00e0-fc95-24f0",
+                                  "vap-profile vap-work wlan 1",
+                                  "vap-profile vap-guest wlan 2"],
+    "wlan_ac_capwap_v1": ["capwap source interface Vlanif100"]
+  },
+  "verify": {
+    "commands": ["display ap all", "display vap all", "display station all"],
+    "expected": {
+      "ap": "Total: 2，nor 状态，IP 192.168.100.x（管理网段）",
+      "vap": "双 SSID（work/guest）广播，work tunnel / guest direct-forward",
+      "station": "STA1 拿 192.168.101.x（work）、STA2 拿 192.168.102.x（guest）"
+    }
+  },
+  "verification_checklist": [
+    {"id": 1, "item": "SW2 trunk 全 UP（GE0/0/3 上联 + GE0/0/1、/2 下联）", "automated": true},
+    {"id": 2, "item": "SW1 Vlanif101/102/200 + 双池生效", "automated": true},
+    {"id": 3, "item": "Router Vlanif200 192.168.200.2/30 与 SW1 互通", "automated": true},
+    {"id": 4, "item": "AC1 Vlanif100 + ap-pool（AP 拿管理地址）", "automated": true},
+    {"id": 5, "item": "AP nor×2 纳管", "automated": true},
+    {"id": 6, "item": "双 SSID 广播（work/guest）", "automated": true},
+    {"id": 7, "item": "STA1 拿 192.168.101.x（work tunnel）", "automated": true},
+    {"id": 8, "item": "STA2 拿 192.168.102.x（guest direct）", "automated": true},
+    {"id": 9, "item": "两类用户上网通（ping 用户直投）", "automated": false},
+    {"id": 10, "item": "四台 save 双确认（不冒充 saved==current）", "automated": true}
+  ],
+  "known_roots": [
+    "磁盘 .topo 为修正前旧版（端口整体 +1）——真值以需求方①表 + 在线实况为准，执行器重建真值表喂守卫",
+    "Router 不配 port vlan（需求方确认 + AR2220 模拟器实测拒）——L3 直连替代",
+    "direct-forward 形态为首次实测（forward-mode direct-forward）——失败即如实记档",
+    "PSK 双占位进程内注入，不落盘不回显",
+    "save 须在用户视图下发（系统视图报 Unrecognized command）"
+  ]
+}

@@ -1,0 +1,15 @@
+name: access
+description: 接入层基线模板（VLAN / 边缘端口 / 管理地址示例）
+rules:
+  - name: 设备命名规范
+    key_lines:
+      - sysname SW-ACCESS
+  - name: 接入 VLAN 规划
+    key_lines:
+      - vlan batch 10 20
+  - name: 接入端口边缘化
+    key_lines:
+      - stp edged-port enable
+  - name: 管理 VLANIF
+    key_lines:
+      - interface Vlanif10

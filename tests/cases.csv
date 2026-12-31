@@ -1,0 +1,5 @@
+用例ID,关联规则ID,所属模块,用例类型,前置拓扑配置,预期结果,实测结果,备注
+BASE-001,待补充,基础采集,基础采集,"单台设备通过 Console 带外接入；设备可正常回显配置（样本以 tests/samples 为准）","采集成功并生成 {hostname}_{YYYYMMDD_HHMMSS}.cfg，配置内容完整、无采集异常",待实测,前置拓扑细节待按 tests/samples 样本补充
+OSPF-001,待补充,OSPF,阴性正常场景,"参照 tests/samples vlink 样本：设备存在 Area 0（0.0.0.0），vlink 邻居状态Full","OSPF审计无告警（场景A：存在骨干区域Area0，合规）",待实测,
+OSPF-002,待补充,OSPF,阴性正常场景,"参照 tests/samples vlink 样本：设备无Area0，存在有效Vlink且获取骨干身份","OSPF审计无告警（场景B：无Area0，依靠有效Vlink获得骨干身份，合规）",待实测,
+OSPF-003,待补充,OSPF,阳性故障场景,"参照 tests/samples vlink 样本：设备无Area0，不存在有效Vlink（Vlink未配置/邻居非Full）","触发OSPF骨干缺失审计告警（场景C：无Area0、无有效Vlink，不合规）",待实测,

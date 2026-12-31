@@ -1,0 +1,47 @@
+# Phase 5：需求→规划草稿目录不入库（草稿含未确认规划，不进版本库/发布包）
+plans/v2/drafts/
+
+# 运行产物（内容级排除；单点例外须先重包含父目录再否定，git 不进入被排除目录）
+reports/*
+!reports/lab6_exec
+reports/lab6_exec/*
+!reports/lab6_exec/acceptance_offline.py
+!reports/lab6_exec/wp4_mock_fullchain.py
+!reports/lab6_exec/wp4_cross_device_path.py
+# 知识沉淀审计记录：知识沉淀审计记录（运行产物，含证据哈希/确认人，不入库）
+promote_log/
+data/*
+# 验收矩阵例外：验收矩阵与保护段为受版本管理的契约文件（无秘密；
+# data/ 其余内容如 workflow.sqlite 仍忽略）
+!data/acceptance_matrix.yaml
+!data/protected_blocks.yaml
+# 影响面样例例外：影响面页签默认可演示的脱敏合成样例规划（无真实 IP/口令/hostname）
+!data/sample_plan_v2.yaml
+# PLAT-10C 例外：受控 RAG 兜底的本地脱敏合成 VRP 文档片段（无真实 IP/口令）
+!data/vrp_doc_fragments.yaml
+*.sqlite
+__pycache__/
+*.pyc
+# 本地设备清单与真实备份（不入库）
+devices*.yaml
+!devices.example.yaml
+backup/
+opencode.json
+
+# Incident archive (not committed)
+archive/
+
+# Lab6 运行产物（reports/* 内容级排除已覆盖；acceptance_offline.py 单点例外入库）
+
+
+# 连接档案：连接档案含本地端口/凭据引用，不入库
+config/connection_profiles.yaml
+!config/connection_profiles.example.yaml
+
+# --- 公开版追加（Task 5）---
+reports/
+backups/
+.temp/
+data/
+*.sqlite
+__pycache__/
